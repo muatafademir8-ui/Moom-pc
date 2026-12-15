@@ -1,0 +1,48 @@
+
+name: Build MustiLauncher EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Get source code
+        uses: actions/checkout@v4
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install requirements
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller
+
+      - name: Check source file
+        shell: pwsh
+        run: |
+          if (Test-Path "updated_main_mustidepo_drive.py") {
+            Write-Host "Source file found!"
+          } else {
+            Write-Error "updated_main_mustidepo_drive.py not found!"
+            exit 1
+          }
+
+      - name: Build EXE
+        run: |
+          pyinstaller --clean --onefile --windowed --name MustiLauncher updated_main_mustidepo_drive.py
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: MustiLauncher-Windows
+          path: dist/MustiLauncher.exe
+          if-no-files-found: error
+          
